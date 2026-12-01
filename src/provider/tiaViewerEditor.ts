@@ -16,7 +16,7 @@ import { renderAmlHtml } from '../render/amlHtml';
 import { renderBlockHtml, renderMessageHtml, type HtmlAssets } from '../render/html';
 import { withHighlighting } from '../render/sclHighlighter';
 import { renderTagTableHtml } from '../render/tagTableHtml';
-import { gitSourceFile, type ComparePairs } from './comparePairs';
+import { gitRevisionOf, gitSourceFile, type ComparePairs } from './comparePairs';
 import { pairByLabel } from './diffTabs';
 import type { HighlighterService } from './highlighterService';
 import { readS7res, s7dclUriOf, s7resUriOf } from './s7resFile';
@@ -178,11 +178,16 @@ export class TiaViewerEditorProvider implements vscode.CustomReadonlyEditorProvi
    * (left = `old`, right = `new`). Needs no Git.
    */
   private pairFromDiffTabs(uri: vscode.Uri): void {
-    if (this.pairs.get(uri) || uri.scheme === 'git') {
+    if (this.pairs.get(uri)) {
       return;
     }
-    const open = [...this.openPanels.keys()].map((key) => vscode.Uri.parse(key)).filter((u) => u.scheme !== 'git' && !this.pairs.get(u));
-    const nameOf = (u: vscode.Uri): string => u.path.slice(u.path.lastIndexOf('/') + 1);
+    const open = [...this.openPanels.keys()].map((key) => vscode.Uri.parse(key)).filter((u) => !this.pairs.get(u));
+    // a Git revision is labelled `<file name> (<short revision>)` (commit <-> commit comparisons have no working copy)
+    const nameOf = (u: vscode.Uri): string => {
+      const file = u.path.slice(u.path.lastIndexOf('/') + 1);
+      const revision = gitRevisionOf(u);
+      return revision ? `${file} (${revision})` : file;
+    };
     for (const tab of vscode.window.tabGroups.all.flatMap((group) => group.tabs)) {
       const sides = tab.isActive ? pairByLabel(tab.label, open, nameOf) : undefined;
       if (sides && [sides.original, sides.modified].some((u) => u.toString() === uri.toString())) {

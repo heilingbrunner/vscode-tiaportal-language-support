@@ -1,5 +1,13 @@
 # Change Log
 
+## [0.0.14]
+
+- **Red/green marks when comparing two Git commits**: a diff between two revisions of the same file (for example
+  from the Source Control *Graph*) now marks the differences in the TIA Viewer. Before, only a revision against
+  the working copy was marked, so a commit-to-commit diff showed no marks at all, including changed comments.
+  The viewer recognises the two revisions by the title of the diff tab (`File (abc1234) ↔ File (def5678)`); the
+  left revision is the old version (red), the right one the new version (green).
+
 ## [0.0.13]
 
 - **Red/green marks for *Compare Files* and *Compare Selected* without Git**: comparing two plain files with

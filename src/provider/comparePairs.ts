@@ -16,6 +16,20 @@ export function gitSourceFile(uri: vscode.Uri): vscode.Uri | undefined {
   }
 }
 
+/** The revision a `git:` uri shows, abbreviated like VS Code does in the label of a diff tab (7 characters). */
+export function gitRevisionOf(uri: vscode.Uri): string | undefined {
+  if (uri.scheme !== 'git') {
+    return undefined;
+  }
+  try {
+    const parsed: unknown = JSON.parse(uri.query);
+    const ref = typeof parsed === 'object' && parsed !== null ? (parsed as { ref?: unknown }).ref : undefined;
+    return typeof ref === 'string' && ref !== '' ? ref.slice(0, 7) : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
 /** The other half of a version comparison, as seen from one of the two files. */
 export interface ComparePeer {
   readonly other: vscode.Uri;

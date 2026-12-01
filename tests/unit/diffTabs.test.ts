@@ -38,6 +38,14 @@ describe('pairByLabel', () => {
     expect(pairByLabel('A.xml ↔ B.xml', ['x/A.xml'], name)).toBeUndefined();
   });
 
+  it('pairs two Git revisions of the same file by their short revision', () => {
+    const files = ['T.udt (76ae0f6)', 'T.udt (de1c723)'];
+    expect(pairByLabel('T.udt (de1c723) ↔ T.udt (76ae0f6)', files, (f) => f)).toEqual({
+      original: 'T.udt (de1c723)',
+      modified: 'T.udt (76ae0f6)',
+    });
+  });
+
   it('finds no pair for a label that is not a comparison', () => {
     expect(pairByLabel('T.s7dcl', ['a/T.s7dcl', 'b/T.s7dcl'], name)).toBeUndefined();
   });
